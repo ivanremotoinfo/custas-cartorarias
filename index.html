@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custas Cartorárias | SuporteADV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0d0d; color: #e0e0e0; padding: 24px 16px; }
+  .container { max-width: 750px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+  h1 { font-size: 1.5rem; color: #008080; margin-bottom: 6px; }
+  .subtitle { font-size: 0.88rem; color: #888; line-height: 1.5; }
+  .brand { font-size: 0.78rem; margin-top: 8px; color: #555; }
+  .brand span.s { color: #8B00FF; font-weight: 700; }
+  .brand span.a { color: #008080; font-weight: 700; }
+
+  .card { background: #111; border-radius: 10px; border: 1px solid #222; border-left: 3px solid #8B00FF; padding: 20px 22px; margin-bottom: 14px; transition: border-left-color 0.2s; }
+  .card:hover { border-left-color: #008080; }
+  .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .field.full { grid-column: 1 / -1; }
+
+  .field label { display: block; font-size: 0.78rem; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #333; border-radius: 6px;
+    font-size: 0.95rem; color: #fff; background: #1a1a1a; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #008080; box-shadow: 0 0 0 2px rgba(0,128,128,0.2); }
+  .field select option { background: #1a1a1a; }
+
+  .info-box { background: #0d1a1a; border: 1px solid #1a3a3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; color: #666; line-height: 1.6; }
+  .info-box b { color: #008080; }
+
+  button.calcular { background: #008080; color: #fff; border: none; padding: 10px 26px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; cursor: pointer; transition: background 0.18s; text-transform: uppercase; }
+  button.calcular:hover { background: #006666; box-shadow: 0 0 10px rgba(0,128,128,0.4); }
+
+  /* Resultado */
+  .resultado { background: #0a1a0a; border: 1px solid #1a4a1a; border-radius: 10px; padding: 20px 22px; margin-top: 14px; display: none; }
+  .resultado.visible { display: block; }
+  .resultado-titulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .res-principal { text-align: center; margin-bottom: 20px; }
+  .res-principal label { display: block; font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 6px; }
+  .res-principal .v { font-size: 1.8rem; font-weight: 700; color: #00ff00; font-family: 'Courier New', monospace; }
+  .res-principal .sub { font-size: 0.82rem; color: #555; margin-top: 4px; }
+
+  .res-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .res-grid { grid-template-columns: 1fr 1fr; } }
+  .res-item label { display: block; font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 4px; }
+  .res-item .valor { font-size: 1rem; font-weight: 700; color: #ccc; font-family: 'Courier New', monospace; }
+  .res-item .valor.teal { color: #008080; }
+  .res-item .valor.sec { color: #555; font-size: 0.9rem; }
+
+  .divider { border: none; border-top: 1px solid #1a3a1a; margin: 14px 0; }
+
+  .itens-lista { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .item-custo { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: #111; border-radius: 8px; border-left: 3px solid #1a1a1a; }
+  .item-custo.obrig { border-left-color: #008080; }
+  .item-custo.opc { border-left-color: #555; }
+  .item-custo.total { background: #0d1a0d; border-left-color: #00ff00; }
+  .item-custo .ic-info { flex:1; }
+  .item-custo .ic-nome { font-size: 0.88rem; font-weight: 700; color: #ccc; }
+  .item-custo.total .ic-nome { color: #fff; }
+  .item-custo .ic-base { font-size: 0.72rem; color: #444; margin-top: 2px; }
+  .item-custo .ic-valor { font-size: 0.95rem; font-weight: 700; font-family: 'Courier New', monospace; color: #008080; }
+  .item-custo.total .ic-valor { color: #00ff00; font-size: 1.05rem; }
+  .ic-tag { font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: 8px; }
+  .ic-tag.obrig { background: #1a3a1a; color: #00ff00; }
+  .ic-tag.opc { background: #1a1a1a; color: #555; }
+
+  /* Comparativo estados */
+  .estados-wrap { margin-top: 14px; }
+  .estados-wrap summary { cursor: pointer; color: #555; font-size: 0.78rem; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { text-align: left; color: #555; padding: 6px 8px; border-bottom: 1px solid #222; font-size: 0.72rem; text-transform: uppercase; }
+  td { color: #999; padding: 6px 8px; border-bottom: 1px solid #1a1a1a; }
+  tr:hover td { background: #151515; }
+  td.dest { color: #00ff00; font-weight: 700; font-family: 'Courier New', monospace; }
+  tr.selecionado td { background: #0a1a0a; }
+
+  .erro { background: #1a0a0a; border: 1px solid #4a1a1a; border-radius: 8px; padding: 14px 16px; color: #ff6666; font-size: 0.88rem; margin-top: 14px; display: none; }
+  .erro.visible { display: block; }
+  .aviso { font-size: 0.72rem; color: #444; margin-top: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Custas Cartorárias</h1>
+    <p class="subtitle">Estime emolumentos de cartório para escrituras, registros, inventários e outros atos notariais por estado.</p>
+    <p class="brand"><span class="s">suporte</span><span class="a">ADV</span>.br — Ferramentas para Advogados</p>
+  </div>
+
+  <div class="card">
+    <div class="info-box">
+      <b>O que são emolumentos?</b> São as taxas cobradas pelos cartórios (tabelionatos e registros de imóveis) pela prática de atos notariais e registrais. Os valores são fixados em lei estadual e atualizados anualmente. Esta ferramenta usa tabelas de referência — confirme sempre no cartório competente.
+    </div>
+
+    <div class="card-label">Tipo de Ato Cartorial</div>
+    <div class="form-grid">
+      <div class="field full">
+        <label>Tipo de ato</label>
+        <select id="tipoAto" onchange="atualizarInfo()">
+          <optgroup label="Registro de Imóveis">
+            <option value="compra_venda">Escritura de Compra e Venda</option>
+            <option value="registro_imovel">Registro de Imóvel (CRI)</option>
+            <option value="hipoteca">Registro de Hipoteca / Alienação Fiduciária</option>
+            <option value="permuta">Escritura de Permuta</option>
+          </optgroup>
+          <optgroup label="Família e Sucessões">
+            <option value="inventario">Escritura de Inventário / Partilha</option>
+            <option value="divorcio">Escritura de Divórcio / Separação</option>
+            <option value="doacao">Escritura de Doação</option>
+            <option value="testamento">Testamento Público</option>
+          </optgroup>
+          <optgroup label="Outros Atos">
+            <option value="procuracao">Procuração Pública</option>
+            <option value="reconhecimento">Reconhecimento de Firma</option>
+            <option value="autenticacao">Autenticação de Documento</option>
+            <option value="contrato">Escritura de Contrato em Geral</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="info-box" id="info-ato">Selecione o tipo de ato para ver as informações.</div>
+
+    <div class="card-label">Dados</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Estado</label>
+        <select id="estado">
+          <option value="BA">Bahia</option>
+          <option value="SP">São Paulo</option>
+          <option value="RJ">Rio de Janeiro</option>
+          <option value="MG">Minas Gerais</option>
+          <option value="RS">Rio Grande do Sul</option>
+          <option value="PR">Paraná</option>
+          <option value="SC">Santa Catarina</option>
+          <option value="GO">Goiás</option>
+          <option value="PE">Pernambuco</option>
+          <option value="DF">Distrito Federal</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Valor do ato / imóvel (R$)</label>
+        <input type="number" id="valor" placeholder="Ex: 300000" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label>Número de partes / outorgados</label>
+        <input type="number" id="partes" value="2" min="1" max="20">
+      </div>
+      <div class="field">
+        <label>Número de folhas / traslados</label>
+        <input type="number" id="folhas" value="10" min="1" max="200">
+      </div>
+    </div>
+    <button class="calcular" onclick="calcular()">CALCULAR</button>
+  </div>
+
+  <div class="erro" id="erro"></div>
+
+  <div class="resultado" id="resultado">
+    <div class="resultado-titulo" id="res-titulo">Estimativa de Custas Cartorárias</div>
+
+    <div class="res-principal">
+      <label>💰 Total estimado de emolumentos</label>
+      <div class="v" id="res-total">—</div>
+      <div class="sub" id="res-sub">—</div>
+    </div>
+
+    <div class="res-grid">
+      <div class="res-item"><label>Ato cartorial</label><div class="valor sec" id="res-ato">—</div></div>
+      <div class="res-item"><label>Estado</label><div class="valor sec" id="res-estado">—</div></div>
+      <div class="res-item"><label>Base de cálculo</label><div class="valor teal" id="res-base">—</div></div>
+    </div>
+
+    <hr class="divider">
+    <div class="resultado-titulo">Itens da Cobrança</div>
+    <div class="itens-lista" id="itens-lista"></div>
+
+    <details class="estados-wrap">
+      <summary>Ver estimativa comparativa por estado</summary>
+      <table>
+        <thead><tr><th>Estado</th><th>Estimativa emolumentos</th><th>% do valor</th></tr></thead>
+        <tbody id="tabela-estados"></tbody>
+      </table>
+    </details>
+
+    <p class="aviso">⚠️ Estimativas baseadas em tabelas de emolumentos estaduais de referência. Os valores reais variam conforme a tabela atualizada do estado e o cartório específico. Consulte sempre o tabelionato ou cartório de registro de imóveis antes de lavrar o ato.</p>
+  </div>
+
+</div>
+
+<script>
+const infoAtos = {
+  compra_venda: '<b>Escritura de Compra e Venda:</b> Lavrada no Tabelionato de Notas. Após a escritura, é necessário o Registro no CRI (Cartório de Registro de Imóveis). Ambos cobram emolumentos separados.',
+  registro_imovel: '<b>Registro de Imóvel (CRI):</b> Essencial para transferência de propriedade. Cobrado pelo Cartório de Registro de Imóveis com base no valor do imóvel.',
+  hipoteca: '<b>Hipoteca / Alienação Fiduciária:</b> Registro de garantia real. Base de cálculo é o valor do contrato de financiamento.',
+  permuta: '<b>Escritura de Permuta:</b> Troca de imóveis. A base de cálculo é o valor do imóvel de maior valor.',
+  inventario: '<b>Inventário Extrajudicial:</b> Realizado em cartório quando há consenso entre herdeiros e ausência de incapazes. Mais rápido e econômico que o judicial.',
+  divorcio: '<b>Divórcio / Separação Extrajudicial:</b> Realizado em cartório quando não há filhos menores ou incapazes. Base é o valor dos bens partilhados.',
+  doacao: '<b>Escritura de Doação:</b> Base é o valor do bem doado. Também há incidência de ITCMD estadual.',
+  testamento: '<b>Testamento Público:</b> Lavrado no Tabelionato de Notas. Valor fixo por ato, não calculado sobre o patrimônio.',
+  procuracao: '<b>Procuração Pública:</b> Valor fixo por ato, com acréscimo por folha adicional.',
+  reconhecimento: '<b>Reconhecimento de Firma:</b> Valor fixo por assinatura reconhecida.',
+  autenticacao: '<b>Autenticação de Documento:</b> Valor fixo por folha autenticada.',
+  contrato: '<b>Escritura de Contrato:</b> Base é o valor econômico do contrato.',
+};
+
+// Fator multiplicador por estado (relativo à Bahia = 1.0)
+const fatoresEstado = {
+  BA:1.0, SP:1.4, RJ:1.3, MG:1.1, RS:1.2, PR:1.15, SC:1.1, GO:0.95, PE:1.0, DF:1.25
+};
+const nomesEstados = { BA:'Bahia',SP:'São Paulo',RJ:'Rio de Janeiro',MG:'Minas Gerais',RS:'Rio Grande do Sul',PR:'Paraná',SC:'Santa Catarina',GO:'Goiás',PE:'Pernambuco',DF:'Distrito Federal' };
+
+// Tabela base de emolumentos (BA = referência)
+const tabelaBase = {
+  compra_venda:   { pct:0.015, min:300, max:15000, fixo:0,   extras:['registro'] },
+  registro_imovel:{ pct:0.010, min:200, max:10000, fixo:0,   extras:[] },
+  hipoteca:       { pct:0.008, min:150, max:8000,  fixo:0,   extras:[] },
+  permuta:        { pct:0.015, min:300, max:12000, fixo:0,   extras:['registro'] },
+  inventario:     { pct:0.020, min:500, max:20000, fixo:0,   extras:['registro'] },
+  divorcio:       { pct:0.015, min:400, max:10000, fixo:0,   extras:[] },
+  doacao:         { pct:0.015, min:300, max:12000, fixo:0,   extras:[] },
+  testamento:     { pct:0,     min:0,   max:0,     fixo:500, extras:[] },
+  procuracao:     { pct:0,     min:0,   max:0,     fixo:120, extras:[] },
+  reconhecimento: { pct:0,     min:0,   max:0,     fixo:15,  extras:[] },
+  autenticacao:   { pct:0,     min:0,   max:0,     fixo:12,  extras:[] },
+  contrato:       { pct:0.012, min:200, max:8000,  fixo:0,   extras:[] },
+};
+
+function calcEmolumento(valor, tipoAto, estado) {
+  const t = tabelaBase[tipoAto];
+  const f = fatoresEstado[estado] || 1;
+  let base;
+  if (t.fixo > 0) base = t.fixo * f;
+  else {
+    base = valor * t.pct;
+    base = Math.max(base, t.min);
+    if (t.max > 0) base = Math.min(base, t.max);
+    base *= f;
+  }
+  return base;
+}
+
+function atualizarInfo() {
+  const ato = document.getElementById('tipoAto').value;
+  document.getElementById('info-ato').innerHTML = infoAtos[ato] || '';
+}
+
+function fmtMoeda(v) { return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+
+function showErro(msg) {
+  document.getElementById('erro').textContent = msg;
+  document.getElementById('erro').classList.add('visible');
+  document.getElementById('resultado').classList.remove('visible');
+}
+function hideErro() { document.getElementById('erro').classList.remove('visible'); }
+
+function calcular() {
+  hideErro();
+  const tipoAto = document.getElementById('tipoAto').value;
+  const estado = document.getElementById('estado').value;
+  const valor = parseFloat(document.getElementById('valor').value) || 0;
+  const partes = parseInt(document.getElementById('partes').value) || 2;
+  const folhas = parseInt(document.getElementById('folhas').value) || 10;
+  const t = tabelaBase[tipoAto];
+
+  if (t.pct > 0 && (!valor || valor <= 0)) return showErro('Informe o valor do ato/imóvel.');
+
+  const f = fatoresEstado[estado] || 1;
+  const principal = calcEmolumento(valor, tipoAto, estado);
+
+  // Custos adicionais
+  const custoFolhas = folhas > 5 ? (folhas - 5) * 8 * f : 0;
+  const custoPartes = partes > 2 ? (partes - 2) * 30 * f : 0;
+  const selos = principal * 0.05 * f; // taxa de fiscalização (~5%)
+  let registroExtra = 0;
+  if (t.extras?.includes('registro')) {
+    registroExtra = calcEmolumento(valor, 'registro_imovel', estado);
+  }
+
+  const total = principal + custoFolhas + custoPartes + selos + registroExtra;
+
+  // Nomes dos atos
+  const nomesAtos = {
+    compra_venda:'Escritura de Compra e Venda', registro_imovel:'Registro de Imóvel',
+    hipoteca:'Hipoteca/Alienação Fiduciária', permuta:'Escritura de Permuta',
+    inventario:'Escritura de Inventário', divorcio:'Divórcio/Separação',
+    doacao:'Escritura de Doação', testamento:'Testamento Público',
+    procuracao:'Procuração Pública', reconhecimento:'Reconhecimento de Firma',
+    autenticacao:'Autenticação', contrato:'Escritura de Contrato',
+  };
+
+  document.getElementById('res-titulo').textContent = `Custas — ${nomesAtos[tipoAto]}`;
+  document.getElementById('res-total').textContent = fmtMoeda(total);
+  document.getElementById('res-sub').textContent = valor > 0 ? `${(total/valor*100).toFixed(2)}% do valor do ato` : 'Ato de valor fixo';
+  document.getElementById('res-ato').textContent = nomesAtos[tipoAto];
+  document.getElementById('res-estado').textContent = nomesEstados[estado];
+  document.getElementById('res-base').textContent = valor > 0 ? fmtMoeda(valor) : 'Valor fixo';
+
+  // Itens
+  const lista = document.getElementById('itens-lista');
+  lista.innerHTML = '';
+  const addItem = (nome, base, valor, obrig, tot=false) => {
+    const div = document.createElement('div');
+    div.className = `item-custo${obrig?' obrig':' opc'}${tot?' total':''}`;
+    div.innerHTML = `
+      <div class="ic-info">
+        <div class="ic-nome">${nome} <span class="ic-tag ${obrig?'obrig':'opc'}">${obrig?'Obrigatório':'Variável'}</span></div>
+        <div class="ic-base">${base}</div>
+      </div>
+      <div class="ic-valor">${fmtMoeda(valor)}</div>`;
+    lista.appendChild(div);
+  };
+  addItem('Emolumentos principais', t.fixo>0 ? 'Valor fixo por ato' : `${(t.pct*100).toFixed(1)}% s/ valor — min. ${fmtMoeda(t.min*f)}`, principal, true);
+  if (custoFolhas > 0) addItem('Folhas adicionais', `${folhas-5} folhas extras × R$8`, custoFolhas, false);
+  if (custoPartes > 0) addItem('Partes adicionais', `${partes-2} partes a mais × R$30`, custoPartes, false);
+  addItem('Taxa de fiscalização (~5%)', 'TFEJ / FUNREJ conforme estado', selos, true);
+  if (registroExtra > 0) addItem('Registro de Imóvel (CRI)', 'Após a escritura, necessário para transferência', registroExtra, true);
+  addItem('TOTAL ESTIMADO', 'Emolumentos + taxas + registro', total, true, true);
+
+  // Tabela comparativa estados
+  const tbody = document.getElementById('tabela-estados');
+  tbody.innerHTML = '';
+  Object.keys(nomesEstados).forEach(est => {
+    const v = calcEmolumento(valor || 300000, tipoAto, est);
+    const tr = document.createElement('tr');
+    if (est === estado) tr.className = 'selecionado';
+    tr.innerHTML = `
+      <td>${nomesEstados[est]}${est===estado?' ◀':''}</td>
+      <td class="dest">${fmtMoeda(v)}</td>
+      <td style="color:#555">${valor>0?((v/valor)*100).toFixed(2)+'%':'—'}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('resultado').classList.add('visible');
+}
+
+// Init
+atualizarInfo();
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const f = document.activeElement; if (f && (f.tagName==='INPUT'||f.tagName==='SELECT')) calcular(); }
+});
+</script>
+</body>
+</html>
